@@ -371,7 +371,7 @@ else {
   (function frame(){
     if (!document.body.classList.contains("asgrid")){
       const target = scrollY / step() * G;
-      cur += (target - cur) * .1; vel += ((cur - prev) - vel) * .2; prev = cur;
+      cur += (target - cur) * .16; vel += ((cur - prev) - vel) * .2; prev = cur;
       smx += (mx - smx) * .06; smy += (my - smy) * .06;
       const roll = Math.max(-4, Math.min(4, vel * .05));
       cam.style.transform = `rotateX(${(-smy * 3).toFixed(2)}deg) rotateY(${(smx * 5).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) translateZ(${cur.toFixed(1)}px)`;
@@ -397,19 +397,27 @@ else {
 
   /* ---- мягкая остановка: отпустил прокрутку — сайт сам плавно долетает до ближайшего блока ---- */
   {
-    let t = 0, last = scrollY, dir = 0, touching = false;
-    const arm = () => { clearTimeout(t); t = setTimeout(settle, touching ? 400 : 180); };
-    addEventListener("touchstart", () => { touching = true; clearTimeout(t); }, {passive: true});
+    let t = 0, last = scrollY, dir = 0, touching = false, glide = 0;
+    const arm = () => { clearTimeout(t); t = setTimeout(settle, 90); };
+    const stop = () => { cancelAnimationFrame(glide); glide = 0; };
+    // свой быстрый доводчик вместо браузерного smooth: ~0.35 с, резко в начале и мягко в конце
+    function glideTo(y){
+      stop(); const y0 = scrollY, dy = y - y0, t0 = performance.now(), dur = Math.min(420, 220 + Math.abs(dy) * .12);
+      (function f(now){ const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        scrollTo(0, y0 + dy * e); glide = k < 1 ? requestAnimationFrame(f) : 0; })(t0);
+    }
+    addEventListener("wheel", stop, {passive: true});
+    addEventListener("touchstart", () => { touching = true; stop(); clearTimeout(t); }, {passive: true});
     addEventListener("touchend", () => { touching = false; arm(); }, {passive: true});
     addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - last) > .5) dir = Math.sign(y - last); last = y; arm(); }, {passive: true});
     function settle(){
-      if (touching || !(!document.body.classList.contains("asgrid"))) return;
+      if (touching || glide || !(!document.body.classList.contains("asgrid"))) return;
       const n = LIST.length, s = step(), p = scrollY / s, base = Math.floor(p + 1e-6), frac = p - base;
       if (frac < .01 || frac > .99) return;                       // уже стоим на блоке
       // крутил вперёд — летим к следующему, назад — к предыдущему (лёгкое случайное касание не в счёт)
       let i = dir > 0 ? (frac > .06 ? base + 1 : base) : dir < 0 ? (frac < .94 ? base : base + 1) : Math.round(p);
       i = Math.max(0, Math.min(n - 1, i));
-      scrollTo({top: i * s, behavior: "smooth"});
+      glideTo(i * s);
     }
   }
 }
