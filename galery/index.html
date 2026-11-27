@@ -89,9 +89,11 @@ dialog::backdrop{background:rgba(10,9,8,.96)}
 .close{position:absolute;top:16px;right:clamp(12px,3vw,40px);height:46px;padding:0 18px;border:2px solid var(--text);background:none;font:700 16px "Golos Text";cursor:pointer}
 
 @media (max-width:760px){
-  .it.land{width:78vw;height:54vw}.it.port{width:66vw;height:94vw}.it.sq{width:72vw;height:72vw}
+  .it.land{width:100vw;height:68vw}.it.port{width:88vw;height:126vw}.it.sq{width:94vw;height:94vw}
+  .hud h1{font-size:27px}.hud p{font-size:14px;line-height:1.4;margin-top:6px}
+  .count{font-size:19px}.count small{font-size:13px;margin-top:4px}
   .top .btn{display:none}
-  .hud p{max-width:20ch}
+  .hud p{max-width:24ch}
   .filt button{padding:0 12px;font-size:15px}
   .nav{top:auto;bottom:84px;margin:0}
 }
@@ -401,7 +403,7 @@ else {
       const roll = Math.max(-4, Math.min(4, vel * .05));
       cam.style.transform = `rotateX(${(-smy * 3).toFixed(2)}deg) rotateY(${(smx * 5).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) translateZ(${cur.toFixed(1)}px)`;
       prog.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, (LIST.length - 1) * step())).toFixed(4)})`;
-      const nw = narrow(), off = nw ? innerWidth * .2 : 360, tilt = nw ? 14 : 26;
+      const nw = narrow(), off = nw ? innerWidth * .13 : 360, tilt = nw ? 9 : 26;
       let near = 0, best = 1e9;
       items.forEach((it, i) => {
         const dz = it.z + cur;                       // 0 — фото вровень с тобой
