@@ -252,7 +252,13 @@ function torn(el, a){
 }
 
 /* строим коридор и сетку из того, что выбрано: всё, только фото или только видео */
-let LIST = PHOTOS, items = [], ribs = [];
+/* «Все»: фото слева, видео справа (по очереди), а когда один вид кончился — остальное идёт с обеих сторон */
+function mix(L){
+  const ph = L.filter(e => !player(e[0])), vd = L.filter(e => player(e[0])), out = [];
+  while (ph.length && vd.length) out.push(ph.shift(), vd.shift());
+  return out.concat(ph, vd);
+}
+let LIST = mix(PHOTOS), items = [], ribs = [];
 function build(){
   cam.querySelectorAll(".it,.rb").forEach(e => e.remove());
   grid.querySelectorAll("button").forEach(e => e.remove());
@@ -329,7 +335,7 @@ filt.querySelectorAll("button").forEach(b => {
   b.querySelector("i").textContent = counts[f];
   b.disabled = !counts[f];
   b.onclick = () => {
-    LIST = f === "all" ? PHOTOS : PHOTOS.filter(e => isVid(e) === (f === "video"));
+    LIST = f === "all" ? mix(PHOTOS) : PHOTOS.filter(e => isVid(e) === (f === "video"));
     filt.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     build(); size(); scrollTo(0, 0);
   };
