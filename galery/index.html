@@ -53,7 +53,7 @@ button{font:inherit;color:inherit}
 .it{position:absolute;left:50%;top:50%;padding:0;border:0;background:none;cursor:zoom-in;will-change:transform,opacity}
 .it .ph{display:block;width:100%;height:100%;background-size:cover;background-position:center}
 .it .cap{position:absolute;left:-10px;bottom:16px;height:36px;padding:0 16px;background:var(--black);border-top:1px solid var(--orange);font:400 15px/35px "Golos Text";letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;transform:rotate(-4deg)}
-.it.land{width:680px;height:455px}.it.port{width:440px;height:625px}.it.sq{width:520px;height:520px}
+.it.land{width:min(820px,62vw);height:min(548px,41.5vw)}.it.port{width:min(540px,41vw);height:min(768px,58vw)}.it.sq{width:min(640px,48vw);height:min(640px,48vw)}
 .rb{position:absolute;left:50%;top:50%;width:340vw;height:70px;pointer-events:none}
 .rb.o{background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 6px),linear-gradient(180deg,#FF8A2A,var(--orange) 55%,var(--deep))}
 .rb.b{background:var(--band);border-top:2px solid var(--orange);font:400 22px/68px "Golos Text";letter-spacing:.4em;white-space:pre;overflow:hidden;text-align:center;color:var(--text)}
@@ -403,7 +403,7 @@ else {
       const roll = Math.max(-4, Math.min(4, vel * .05));
       cam.style.transform = `rotateX(${(-smy * 3).toFixed(2)}deg) rotateY(${(smx * 5).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) translateZ(${cur.toFixed(1)}px)`;
       prog.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, (LIST.length - 1) * step())).toFixed(4)})`;
-      const nw = narrow(), off = nw ? innerWidth * .13 : 360, tilt = nw ? 9 : 26;
+      const nw = narrow(), off = nw ? innerWidth * .13 : Math.min(innerWidth * .11, 200), tilt = 9;   // ближе к центру и почти анфас — фото легче рассмотреть
       let near = 0, best = 1e9;
       items.forEach((it, i) => {
         const dz = it.z + cur;                       // 0 — фото вровень с тобой
