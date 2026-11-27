@@ -309,7 +309,9 @@ if (reduce){
     });
     const w = document.createElement("div"); w.className = "word"; w.textContent = WORDS[i % WORDS.length];
     const sx = i % 2 ? 1 : -1, zw = -(i * D + D * .78);
-    w.style.transform = `translate(-50%,-50%) translateZ(${zw}px) translate(${sx * 620}px,${(i % 3 - 1) * 330}px) rotate(${sx * -8}deg)`;
+    // жанры отодвинуты к краям и никогда не стоят по центру — чтобы не закрывать карточки
+    const sy = (i >> 1) % 2 ? 1 : -1;
+    w.style.transform = `translate(-50%,-50%) translateZ(${zw}px) translate(${sx * 900}px,${sy * 340}px) rotate(${sx * -8}deg)`;
     cam.appendChild(w); deco.push({el: w, z: zw, word: true});
   }
   document.querySelectorAll(".rb.b").forEach(r => r.textContent = Array(60).fill("DJ JOY").join("        "));
@@ -396,7 +398,7 @@ if (reduce){
     deco.forEach(d => {
       const dz = d.z + cur;                         // >0 — уже позади камеры
       let o = dz > 500 ? 0 : Math.max(0, Math.min(1, 1 + dz / (D * 1.6)));
-      if (d.word) o *= .5;                          // жанры — приглушённые, чтобы не спорить с текстом
+      if (d.word) o *= .5 * Math.max(0, Math.min(1, -dz / (D * .45)));   // жанры приглушённые и тают, подлетая близко
       d.el.style.opacity = o.toFixed(3);
       d.el.style.visibility = o < .01 ? "hidden" : "visible";
     });
