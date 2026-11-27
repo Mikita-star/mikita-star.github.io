@@ -407,51 +407,30 @@ if (reduce){
     requestAnimationFrame(frame);
   })();
 
-  /* ---- листание по одному: каждый свайп / прокрутка колесом / стрелка — ровно к следующему блоку ---- */
+  /* ---- мягкая остановка: отпустил прокрутку — сайт сам плавно долетает до ближайшего блока ---- */
   {
-    let glide = 0, aim = null, wheelAt = 0, stepAt = 0, peak = 0, low = 1e9, faded = false, ty = null, tx = null;
-    const on = () => !document.body.classList.contains("flat") && !document.querySelector("dialog[open]");
-    const idx = () => aim !== null ? aim : Math.round(scrollY / step());
-    function go(d){
-      const n = pns.length, i = Math.max(0, Math.min(n - 1, idx() + d));
-      if (i === aim) return;
-      aim = i; cancelAnimationFrame(glide);
-      const y0 = scrollY, dy = i * step() - y0, t0 = performance.now(), dur = Math.min(480, 300 + Math.abs(dy) * .05);
-      (function f(now){ const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        scrollTo(0, y0 + dy * e); if (k < 1) glide = requestAnimationFrame(f); else { glide = 0; aim = null; } })(t0);
+    let t = 0, last = scrollY, dir = 0, touching = false, glide = 0;
+    const arm = () => { clearTimeout(t); t = setTimeout(settle, 90); };
+    const stop = () => { cancelAnimationFrame(glide); glide = 0; };
+    // свой быстрый доводчик вместо браузерного smooth: ~0.35 с, резко в начале и мягко в конце
+    function glideTo(y){
+      stop(); const y0 = scrollY, dy = y - y0, t0 = performance.now(), dur = Math.min(420, 220 + Math.abs(dy) * .12);
+      (function f(now){ const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        scrollTo(0, y0 + dy * e); glide = k < 1 ? requestAnimationFrame(f) : 0; })(t0);
     }
-    // колесо и тачпад. Щелчок колеса мыши — шаг (крутишь быстро — листается быстро).
-    // Тачпад: один жест — один шаг; хвост инерции пропускаем, но новый жест (рывок сильнее хвоста) срабатывает сразу.
-    addEventListener("wheel", e => {
-      if (!on() || e.ctrlKey) return;
-      e.preventDefault();
-      const now = performance.now(), abs = Math.abs(e.deltaY);
-      const mouse = e.deltaMode === 1 || (e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0 && abs >= 40);
-      // жест тачпада: рывок растёт до пика и затухает (инерция). Если после затухания снова резко вырос — это новый жест
-      if (!faded){ peak = Math.max(peak, abs); if (abs < peak * .4) faded = true; }
-      if (faded) low = Math.min(low, abs);
-      const fire = mouse ? now - stepAt > 80
-        : now - wheelAt > 140 || (faded && now - stepAt > 180 && abs > 12 && abs > low * 3);
-      wheelAt = now;
-      if (fire && abs >= (mouse ? .5 : 4)){ stepAt = now; peak = abs; low = 1e9; faded = false; go(e.deltaY > 0 ? 1 : -1); }
-    }, {passive: false});
-    // палец: свайп вверх — следующий блок, вниз — предыдущий
-    addEventListener("touchstart", e => { if (on() && e.touches.length === 1){ ty = e.touches[0].clientY; tx = e.touches[0].clientX; } else ty = null; }, {passive: true});
-    addEventListener("touchmove", e => { if (ty !== null && on()) e.preventDefault(); }, {passive: false});
-    addEventListener("touchend", e => {
-      if (ty === null) return;
-      const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX; ty = null;
-      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) go(dy > 0 ? 1 : -1);
-    }, {passive: true});
-    addEventListener("keydown", e => {
-      if (!on() || e.target.closest?.("input,textarea,select") || (e.key === " " && e.target.closest?.("button,a"))) return;
-      const d = {ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1}[e.key];
-      if (d){ e.preventDefault(); go(d); }
-      if (e.key === "Home" || e.key === "End"){ e.preventDefault(); go(e.key === "Home" ? -1e4 : 1e4); }
-    });
-    // если оказались между блоками (перетащили полосу прокрутки, повернули телефон) — встаём на ближайший
-    let t = 0;
-    addEventListener("scroll", () => { if (glide) return; clearTimeout(t); t = setTimeout(() => { if (!glide && on()){ const s = step(), p = scrollY / s; if (Math.abs(p - Math.round(p)) > .01) go(0); } }, 250); }, {passive: true});
+    addEventListener("wheel", stop, {passive: true});
+    addEventListener("touchstart", () => { touching = true; stop(); clearTimeout(t); }, {passive: true});
+    addEventListener("touchend", () => { touching = false; arm(); }, {passive: true});
+    addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - last) > .5) dir = Math.sign(y - last); last = y; arm(); }, {passive: true});
+    function settle(){
+      if (touching || glide || !(!document.body.classList.contains("flat"))) return;
+      const n = pns.length, s = step(), p = scrollY / s, base = Math.floor(p + 1e-6), frac = p - base;
+      if (frac < .01 || frac > .99) return;                       // уже стоим на блоке
+      // крутил вперёд — летим к следующему, назад — к предыдущему (лёгкое случайное касание не в счёт)
+      let i = dir > 0 ? (frac > .06 ? base + 1 : base) : dir < 0 ? (frac < .94 ? base : base + 1) : Math.round(p);
+      i = Math.max(0, Math.min(n - 1, i));
+      glideTo(i * s);
+    }
   }
 }
 </script>
