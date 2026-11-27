@@ -28,16 +28,10 @@ button{font:inherit;color:inherit}
 .top .logo{width:84px}
 .top .acts{display:flex;align-items:center;gap:clamp(10px,2vw,26px)}
 .lnk{font:700 17px "Golos Text";text-decoration:none;padding:12px 4px;border:0;border-bottom:2px solid var(--orange);background:none;cursor:pointer}
-/* подложка под логотипом и кнопками: лёгкое размытие, чтобы шапка отделялась от полёта */
-.top .brand,.top .acts{background:rgba(10,9,8,.55);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
-.top .brand{display:block;padding:8px 18px}
-.top .acts{padding:7px 16px 7px 22px}
-.top .lnk{white-space:nowrap}
-@media (max-width:400px){.top .brand{padding:8px 12px}.top .acts{padding:7px 12px 7px 16px}.top .logo{width:72px}}
 .prog{position:fixed;z-index:21;top:0;left:0;right:0;height:4px;background:var(--orange);transform-origin:left;transform:scaleX(0)}
 
 /* разделы: всё / фото / видео */
-.filt{position:fixed;z-index:19;left:clamp(16px,4vw,48px);top:104px;display:flex;gap:6px}
+.filt{position:fixed;z-index:19;left:clamp(16px,4vw,48px);top:84px;display:flex;gap:6px}
 .filt button{height:44px;padding:0 16px;border:2px solid #4a433c;background:rgba(10,9,8,.85);font:700 16px "Golos Text";cursor:pointer}
 .filt button i{font-style:normal;font-weight:500;margin-left:6px;color:var(--soft)}
 .filt button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--black)}
@@ -104,7 +98,7 @@ dialog::backdrop{background:rgba(10,9,8,.96)}
 </style>
 <div class="prog" id="prog"></div>
 <div class="top">
-  <a class="brand" href="/" aria-label="DJ Joy, на главную"><span class="logo"></span></a>
+  <a href="/" aria-label="DJ Joy, на главную"><span class="logo"></span></a>
   <div class="acts">
     <a class="lnk" href="/">На главную</a>
     <button class="lnk" id="mode" aria-pressed="false">Сеткой</button>

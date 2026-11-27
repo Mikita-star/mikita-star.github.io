@@ -30,12 +30,6 @@ h1 em,h2 em{font-style:normal;color:var(--orange)}
 .top .btn{padding:15px 22px;font-size:16px}
 .top .acts{display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
 .top .lnk{font:700 17px "Golos Text";text-decoration:none;padding:12px 4px;border-bottom:2px solid var(--orange)}
-/* подложка под логотипом и кнопками: лёгкое размытие, чтобы шапка отделялась от полёта */
-.top .brand,.top .acts{background:rgba(10,9,8,.55);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
-.top .brand{display:block;padding:8px 18px}
-.top .acts{padding:7px 16px 7px 22px}
-.top .lnk{white-space:nowrap}
-@media (max-width:400px){.top .brand{padding:8px 12px}.top .acts{padding:7px 12px 7px 16px}.top .logo{width:72px}}
 .prog{position:fixed;z-index:21;top:0;left:0;right:0;height:4px;background:var(--orange);transform-origin:left;transform:scaleX(0)}
 
 #sparks{position:fixed;inset:0;width:100%;height:100%;z-index:0}
@@ -125,7 +119,7 @@ body.flat .pn{position:static;transform:none !important;--o:1 !important;margin:
 </style>
 <div class="prog" id="prog"></div>
 <div class="top">
-  <span class="brand"><span class="logo" role="img" aria-label="DJ Joy"></span></span>
+  <span class="logo" role="img" aria-label="DJ Joy"></span>
   <div class="acts"><a class="lnk" href="/galery">Галерея</a><a class="btn" href="#" data-go="last"><span>Оставить заявку</span></a></div>
 </div>
 
