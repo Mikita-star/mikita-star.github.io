@@ -119,7 +119,7 @@ body.flat .pn{position:static;transform:none !important;--o:1 !important;margin:
 </style>
 <div class="prog" id="prog"></div>
 <div class="top">
-  <span class="logo" role="img" aria-label="DJ Joy"></span>
+  <a href="/" id="home" aria-label="DJ Joy, в начало сайта"><span class="logo"></span></a>
   <div class="acts"><a class="lnk" href="/galery">Галерея</a><a class="btn" href="#" data-go="last"><span>Оставить заявку</span></a></div>
 </div>
 
@@ -274,6 +274,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* окошко «Мои соцсети» */
 const soc = document.getElementById("soc");
 document.getElementById("socBtn").addEventListener("click", () => soc.showModal());
+// логотип — плавно в самое начало сайта
+document.getElementById("home").addEventListener("click", e => { e.preventDefault(); history.replaceState(null, "", "/"); scrollTo({top: 0, behavior: "smooth"}); });
 document.getElementById("socX").addEventListener("click", () => soc.close());
 soc.addEventListener("click", e => { if (e.target === soc) soc.close(); });
 
