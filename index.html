@@ -409,25 +409,31 @@ if (reduce){
 
   /* ---- листание по одному: каждый свайп / прокрутка колесом / стрелка — ровно к следующему блоку ---- */
   {
-    let glide = 0, aim = null, wheelAt = 0, wheelLock = false, ty = null, tx = null;
+    let glide = 0, aim = null, wheelAt = 0, stepAt = 0, peak = 0, low = 1e9, faded = false, ty = null, tx = null;
     const on = () => !document.body.classList.contains("flat") && !document.querySelector("dialog[open]");
     const idx = () => aim !== null ? aim : Math.round(scrollY / step());
     function go(d){
       const n = pns.length, i = Math.max(0, Math.min(n - 1, idx() + d));
       if (i === aim) return;
       aim = i; cancelAnimationFrame(glide);
-      const y0 = scrollY, dy = i * step() - y0, t0 = performance.now(), dur = Math.min(650, 380 + Math.abs(dy) * .08);
+      const y0 = scrollY, dy = i * step() - y0, t0 = performance.now(), dur = Math.min(480, 300 + Math.abs(dy) * .05);
       (function f(now){ const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         scrollTo(0, y0 + dy * e); if (k < 1) glide = requestAnimationFrame(f); else { glide = 0; aim = null; } })(t0);
     }
-    // колесо и тачпад: один жест = один шаг; инерцию тачпада пропускаем, пока не будет паузы
+    // колесо и тачпад. Щелчок колеса мыши — шаг (крутишь быстро — листается быстро).
+    // Тачпад: один жест — один шаг; хвост инерции пропускаем, но новый жест (рывок сильнее хвоста) срабатывает сразу.
     addEventListener("wheel", e => {
       if (!on() || e.ctrlKey) return;
       e.preventDefault();
-      const now = performance.now(), quiet = now - wheelAt > 220; wheelAt = now;
-      if (quiet) wheelLock = false;
-      if (wheelLock || Math.abs(e.deltaY) < 4) return;
-      wheelLock = true; go(e.deltaY > 0 ? 1 : -1);
+      const now = performance.now(), abs = Math.abs(e.deltaY);
+      const mouse = e.deltaMode === 1 || (e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0 && abs >= 40);
+      // жест тачпада: рывок растёт до пика и затухает (инерция). Если после затухания снова резко вырос — это новый жест
+      if (!faded){ peak = Math.max(peak, abs); if (abs < peak * .4) faded = true; }
+      if (faded) low = Math.min(low, abs);
+      const fire = mouse ? now - stepAt > 80
+        : now - wheelAt > 140 || (faded && now - stepAt > 180 && abs > 12 && abs > low * 3);
+      wheelAt = now;
+      if (fire && abs >= (mouse ? .5 : 4)){ stepAt = now; peak = abs; low = 1e9; faded = false; go(e.deltaY > 0 ? 1 : -1); }
     }, {passive: false});
     // палец: свайп вверх — следующий блок, вниз — предыдущий
     addEventListener("touchstart", e => { if (on() && e.touches.length === 1){ ty = e.touches[0].clientY; tx = e.touches[0].clientX; } else ty = null; }, {passive: true});
