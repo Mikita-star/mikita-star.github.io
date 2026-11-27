@@ -64,6 +64,16 @@ button{font:inherit;color:inherit}
 .grid h1 em{font-style:normal;color:var(--orange)}
 .grid button{display:block;width:100%;padding:0;margin:0 0 18px;border:0;background:none;cursor:zoom-in;break-inside:avoid}
 .grid img{display:block;width:100%;height:auto}
+/* в конце фото — переход к видео */
+.endcta{position:fixed;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 24px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.endcta.on{opacity:1}
+.endcta.on .btn{pointer-events:auto}
+.endcta .t{margin:0;font:900 clamp(28px,4.4vw,64px)/1 "Unbounded";letter-spacing:-.04em;text-shadow:0 4px 0 var(--black)}
+.endcta .t em{font-style:normal;color:var(--orange)}
+.endcta .btn{font-size:clamp(17px,1.6vw,22px);padding:22px 34px;box-shadow:0 0 30px rgba(255,116,16,.35)}
+.grid .gcta{break-inside:avoid;display:grid;place-items:center;aspect-ratio:4/3;margin:0 0 18px;border:2px dashed #4a433c;cursor:default}
+.grid .gcta .btn{cursor:pointer}
+body.asgrid .endcta{display:none}
 body.asgrid{height:auto !important}
 body.asgrid .grid{display:block}
 body.asgrid .space,body.asgrid #sparks,body.asgrid .hud,body.asgrid .count,body.asgrid .prog{display:none}
@@ -122,6 +132,8 @@ dialog::backdrop{background:rgba(10,9,8,.96)}
 
 <canvas id="sparks" aria-hidden="true"></canvas>
 <main class="space"><div class="cam" id="cam"></div></main>
+
+<div class="endcta" id="endcta" aria-hidden="true"><p class="t">Фото <em>всё</em></p><a class="btn" href="#" id="toVideo"><span>Смотреть видео →</span></a></div>
 
 <section class="grid" id="grid"><h1>Гале<em>рея</em></h1></section>
 
@@ -248,6 +260,7 @@ const PHOTOS = [
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const G = 720, START = 430;                       // шаг между фото в глубину и отступ до первого
 const cam = document.getElementById("cam"), grid = document.getElementById("grid"), prog = document.getElementById("prog");
+const endcta = document.getElementById("endcta");
 const step = () => innerHeight * .55;
 const narrow = () => innerWidth < 760;
 
@@ -281,7 +294,9 @@ function mix(L){
   while (ph.length && vd.length) out.push(ph.shift(), vd.shift());
   return out.concat(ph, vd);
 }
-let LIST = mix(PHOTOS), items = [], ribs = [];
+let LIST = mix(PHOTOS), items = [], ribs = [], curF = "all";
+const hasVid = PHOTOS.some(e => player(e[0]));
+const extra = () => curF === "photo" && hasVid ? 1 : 0;   // после последнего фото — ещё один шаг: экран «Смотреть видео»
 function build(){
   cam.querySelectorAll(".it,.rb").forEach(e => e.remove());
   grid.querySelectorAll("button").forEach(e => e.remove());
@@ -312,7 +327,11 @@ function build(){
   cam.appendChild(r); ribs.push({el: r, z});
 }
   document.querySelectorAll(".rb.b").forEach(r => r.textContent = Array(60).fill("DJ JOY").join("        "));
+  grid.querySelector(".gcta")?.remove();
+  if (extra()){ const c = document.createElement("div"); c.className = "gcta"; c.innerHTML = '<a class="btn" href="#"><span>Смотреть видео →</span></a>'; c.querySelector("a").onclick = toVideo; grid.appendChild(c); }
 }
+function toVideo(e){ e?.preventDefault(); filt.querySelector('[data-f="video"]').click(); }
+document.getElementById("toVideo").onclick = toVideo;
 build();
 
 /* ---------- просмотр ---------- */
@@ -346,7 +365,7 @@ function setMode(g){
   if (!g) size(); scrollTo(0, 0);
 }
 modeBtn.onclick = () => setMode(!document.body.classList.contains("asgrid"));
-const size = () => { if (!document.body.classList.contains("asgrid")) document.body.style.height = ((LIST.length - 1) * step() + innerHeight * 1.1) + "px"; };
+const size = () => { if (!document.body.classList.contains("asgrid")) document.body.style.height = ((LIST.length - 1 + extra()) * step() + innerHeight * 1.1) + "px"; };
 addEventListener("resize", size);
 
 /* ---------- разделы: всё / фото / видео ---------- */
@@ -358,6 +377,7 @@ filt.querySelectorAll("button").forEach(b => {
   b.querySelector("i").textContent = counts[f];
   b.disabled = !counts[f];
   b.onclick = () => {
+    curF = f;
     LIST = f === "all" ? mix(PHOTOS) : PHOTOS.filter(e => isVid(e) === (f === "video"));
     filt.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     build(); size(); scrollTo(0, 0);
@@ -418,6 +438,8 @@ else {
       });
       ribs.forEach(r => { const dz = r.z + cur; r.el.style.opacity = dz > 500 ? 0 : Math.max(0, Math.min(1, 1 + dz / (G * 3.2))).toFixed(3); });
       if (LIST.length){ cn.textContent = near + 1; cc.textContent = LIST[near][2]; }
+      const endOn = extra() && scrollY / step() - (LIST.length - 1) > .45;
+      endcta.classList.toggle("on", endOn); endcta.setAttribute("aria-hidden", !endOn);
       sparks(vel * .00012);
     }
     requestAnimationFrame(frame);
@@ -436,7 +458,7 @@ else {
       (function f(now){ const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
         scrollTo(0, y0 + dy * e); glide = k < 1 ? requestAnimationFrame(f) : 0; if (!glide) aim = null; })(t0);
     }
-    const n = () => LIST.length;
+    const n = () => LIST.length + extra();
     function page(d){                                   // шаг от того блока, куда уже летим, — так свайпы складываются
       const i = Math.max(0, Math.min(n() - 1, (aim ?? Math.round(scrollY / step())) + d));
       if (i === aim) return;
