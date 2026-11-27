@@ -136,7 +136,7 @@ dialog::backdrop{background:rgba(10,9,8,.96)}
 
 <script>
 /* ===== ДАННЫЕ: НАЧАЛО (этот блок заполняет приложение «Контент DJ Joy») ===== */
-/* Что показывать в галерее — список собран приложением «Контент DJ Joy» 27.11.2026.
+/* Что показывать в галерее — список собран приложением «Контент DJ Joy» 28.11.2026.
    Фото:  ["ссылка на картинку", форма, "подпись", "", раздел]
    Видео: ["ссылка на видео из ВК", форма, "подпись", "ссылка на обложку", раздел]
    Форма: land — горизонтальное, port — вертикальное, sq — квадрат. Раздел: clubs, weddings, corporate, backstage. */
@@ -394,6 +394,24 @@ else {
     }
     requestAnimationFrame(frame);
   })();
+
+  /* ---- мягкая остановка: отпустил прокрутку — сайт сам плавно долетает до ближайшего блока ---- */
+  {
+    let t = 0, last = scrollY, dir = 0, touching = false;
+    const arm = () => { clearTimeout(t); t = setTimeout(settle, touching ? 400 : 180); };
+    addEventListener("touchstart", () => { touching = true; clearTimeout(t); }, {passive: true});
+    addEventListener("touchend", () => { touching = false; arm(); }, {passive: true});
+    addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - last) > .5) dir = Math.sign(y - last); last = y; arm(); }, {passive: true});
+    function settle(){
+      if (touching || !(!document.body.classList.contains("asgrid"))) return;
+      const n = LIST.length, s = step(), p = scrollY / s, base = Math.floor(p + 1e-6), frac = p - base;
+      if (frac < .01 || frac > .99) return;                       // уже стоим на блоке
+      // крутил вперёд — летим к следующему, назад — к предыдущему (лёгкое случайное касание не в счёт)
+      let i = dir > 0 ? (frac > .06 ? base + 1 : base) : dir < 0 ? (frac < .94 ? base : base + 1) : Math.round(p);
+      i = Math.max(0, Math.min(n - 1, i));
+      scrollTo({top: i * s, behavior: "smooth"});
+    }
+  }
 }
 </script>
 
