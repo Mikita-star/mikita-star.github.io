@@ -66,6 +66,15 @@ h1 em,h2 em{font-style:normal;color:var(--orange)}
 .nums div:nth-child(1){left:0;top:0;transform:translateZ(-180px)}
 .nums div:nth-child(2){right:0;top:22%;transform:translateZ(60px)}
 .nums div:nth-child(3){left:26%;bottom:0;transform:translateZ(190px)}
+/* «Мне доверяют» — бегущая строка логотипов под цифрами */
+.clients{margin-top:clamp(28px,5vh,56px)}
+.clients .ch{display:inline-block;margin:0 0 18px;padding:8px 18px;background:var(--orange);color:var(--black);font:900 clamp(15px,1.4vw,19px)/1 "Unbounded";letter-spacing:.02em;text-transform:uppercase;transform:skewX(-8deg)}
+.clients .ch span{display:inline-block;transform:skewX(8deg)}
+.mq{overflow:hidden;padding:14px 0;border-top:1px solid rgba(245,241,235,.12);border-bottom:1px solid rgba(245,241,235,.12);background:rgba(10,9,8,.55);-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mqt{display:flex;align-items:center;gap:clamp(40px,5vw,72px);width:max-content;animation:mq 45s linear infinite}
+.mqt img{display:block;width:auto;opacity:.8;flex:none}
+@keyframes mq{to{transform:translateX(calc(-50% - clamp(20px,2.5vw,36px)))}}
+@media (prefers-reduced-motion:reduce){.mqt{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mqt [aria-hidden]{display:none}}
 
 .end h2{font-size:clamp(30px,4.6vw,68px);margin-bottom:.4em}
 .end .logo{width:min(44vw,260px);margin:0 auto 22px;filter:drop-shadow(0 0 16px rgba(255,116,16,.5))}
@@ -256,7 +265,10 @@ const SITE = {
     h += `
     <section class="pn" data-side="${SITE.cards.length % 2 ? 1 : -1}"><div class="nums" id="nums">
       ${SITE.nums.map(n => { const m = String(n.value).match(/^(\d+)(\D*)$/); return `<div><b${m ? ` data-n="${m[1]}"${m[2] ? ` data-s="${esc(m[2])}"` : ""}` : ""}>${esc(n.value)}</b><span>${esc(n.label)}</span></div>`; }).join("\n      ")}
-    </div></section>`;
+    </div>
+    <div class="clients"><p class="ch"><span>Мне доверяют</span></p>
+      <div class="mq"><div class="mqt"><img src="/img/client-sber.png" alt="Сбер" style="height:clamp(22px,2.5vw,30px)"><img src="/img/client-yandex.png" alt="Яндекс" style="height:clamp(22px,2.5vw,30px)"><img src="/img/client-tbank.png" alt="Т-Банк" style="height:clamp(26px,2.83vw,34px)"><img src="/img/client-drivee.png" alt="Drivee" style="height:clamp(24px,2.67vw,32px)"><img src="/img/client-kaspersky.png" alt="Kaspersky" style="height:clamp(20px,2.17vw,26px)"><img src="/img/client-rosatom.png" alt="Росатом" style="height:clamp(26px,2.83vw,34px)"><img src="/img/client-vkusno.png" alt="Вкусно — и точка" style="height:clamp(27px,3.0vw,36px)"><img src="/img/client-yandex360.png" alt="Яндекс 360" style="height:clamp(20px,2.17vw,26px)"><img src="/img/client-rosneft.png" alt="Роснефть" style="height:clamp(32px,3.5vw,42px)"><img src="/img/client-worldclass.png" alt="World Class" style="height:clamp(24px,2.67vw,32px)"><img src="/img/client-alltime.png" alt="AllTime" style="height:clamp(22px,2.5vw,30px)"><img src="/img/client-rea.png" alt="РЭА Минэнерго России" style="height:clamp(24px,2.67vw,32px)"><img src="/img/client-ormatek.png" alt="Ormatek" style="height:clamp(15px,1.67vw,20px)"><img src="/img/client-mosgortrans.png" alt="Мосгортранс" style="height:clamp(32px,3.5vw,42px)"><img src="/img/client-raschini.png" alt="Raschini" style="height:clamp(34px,3.83vw,46px)"><img src="/img/client-sber.png" alt="" style="height:clamp(22px,2.5vw,30px)" aria-hidden="true"><img src="/img/client-yandex.png" alt="" style="height:clamp(22px,2.5vw,30px)" aria-hidden="true"><img src="/img/client-tbank.png" alt="" style="height:clamp(26px,2.83vw,34px)" aria-hidden="true"><img src="/img/client-drivee.png" alt="" style="height:clamp(24px,2.67vw,32px)" aria-hidden="true"><img src="/img/client-kaspersky.png" alt="" style="height:clamp(20px,2.17vw,26px)" aria-hidden="true"><img src="/img/client-rosatom.png" alt="" style="height:clamp(26px,2.83vw,34px)" aria-hidden="true"><img src="/img/client-vkusno.png" alt="" style="height:clamp(27px,3.0vw,36px)" aria-hidden="true"><img src="/img/client-yandex360.png" alt="" style="height:clamp(20px,2.17vw,26px)" aria-hidden="true"><img src="/img/client-rosneft.png" alt="" style="height:clamp(32px,3.5vw,42px)" aria-hidden="true"><img src="/img/client-worldclass.png" alt="" style="height:clamp(24px,2.67vw,32px)" aria-hidden="true"><img src="/img/client-alltime.png" alt="" style="height:clamp(22px,2.5vw,30px)" aria-hidden="true"><img src="/img/client-rea.png" alt="" style="height:clamp(24px,2.67vw,32px)" aria-hidden="true"><img src="/img/client-ormatek.png" alt="" style="height:clamp(15px,1.67vw,20px)" aria-hidden="true"><img src="/img/client-mosgortrans.png" alt="" style="height:clamp(32px,3.5vw,42px)" aria-hidden="true"><img src="/img/client-raschini.png" alt="" style="height:clamp(34px,3.83vw,46px)" aria-hidden="true"></div></div></div>
+    </section>`;
   }
   h += `
     <section class="pn end"><div class="back">
