@@ -71,10 +71,12 @@ h1 em,h2 em{font-style:normal;color:var(--orange)}
 .clients .ch{margin:0 0 20px;font:900 clamp(30px,4.2vw,58px)/1 "Unbounded";letter-spacing:-.03em;color:var(--text);text-shadow:0 4px 0 var(--black)}
 .clients .ch em{font-style:normal;color:var(--orange)}
 .mq{overflow:hidden;padding:clamp(18px,2.6vw,30px) 0;border-top:2px solid var(--orange);border-bottom:2px solid var(--orange);background:rgba(22,20,18,.85);-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.mqt{display:flex;align-items:center;gap:clamp(48px,6vw,96px);width:max-content;animation:mq 50s linear infinite}
+.mqt{display:flex;align-items:center;gap:clamp(48px,6vw,96px);width:max-content;will-change:transform}
 .mqt img{display:block;width:auto;flex:none}
-@keyframes mq{to{transform:translateX(calc(-50% - clamp(24px,3vw,48px)))}}
-@media (prefers-reduced-motion:reduce){.mqt{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mqt [aria-hidden]{display:none}}
+.mq{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mq.grab{cursor:grabbing}
+.mqt img{-webkit-user-drag:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mqt{flex-wrap:wrap;width:auto;justify-content:center}.mqt [aria-hidden]{display:none}.mq{cursor:default}}
 
 .end h2{font-size:clamp(30px,4.6vw,68px);margin-bottom:.4em}
 .end .logo{width:min(44vw,260px);margin:0 auto 22px;filter:drop-shadow(0 0 16px rgba(255,116,16,.5))}
@@ -462,6 +464,45 @@ if (reduce){
       i = Math.max(0, Math.min(n() - 1, i));
       glideTo(i * s);
     }
+  }
+}
+/* ---- «Мне доверяют»: строка едет сама, её можно тянуть мышкой, пальцем или тачпадом; отпустил — через секунду поедет дальше ---- */
+if (!reduce){
+  const mq = document.querySelector(".mq"), tr = document.querySelector(".mqt");
+  if (mq && tr){
+    const half = tr.children.length / 2, SPEED = 1 / 50;            // полный круг за 50 секунд
+    let L = 0, x = 0, v = 0, drag = null, idle = -1e9, last = performance.now();
+    const measure = () => { L = tr.children[half].offsetLeft - tr.children[0].offsetLeft; };
+    measure(); addEventListener("resize", measure);
+    tr.querySelectorAll("img").forEach(i => i.complete || i.addEventListener("load", measure));
+    mq.addEventListener("pointerdown", e => { drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, xs: x, lx: e.clientX, t: performance.now(), on: false}; });
+    mq.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.on){
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)){ drag.on = true; v = 0; try { mq.setPointerCapture(e.pointerId); } catch (_) {} mq.classList.add("grab"); }
+        else { if (Math.abs(dy) > 10) drag = null; return; }
+      }
+      const now = performance.now();
+      v = (e.clientX - drag.lx) / Math.max(8, now - drag.t) * 1000; drag.lx = e.clientX; drag.t = now;
+      x = drag.xs + dx; idle = now;
+    });
+    const end = () => { if (drag?.on) idle = performance.now(); drag = null; mq.classList.remove("grab"); };
+    mq.addEventListener("pointerup", end); mq.addEventListener("pointercancel", end);
+    mq.addEventListener("wheel", e => {                              // тачпад: свайп в сторону двигает строку
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); e.stopPropagation(); x -= e.deltaX; v = 0; idle = performance.now();
+    }, {passive: false});
+    (function tick(now){
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!drag?.on){
+        if (Math.abs(v) > 20){ x += v * dt; v *= Math.pow(.03, dt); idle = now; }      // докатывается по инерции
+        else { v = 0; const k = Math.max(0, Math.min(1, (now - idle - 1000) / 700)); x -= L * SPEED * dt * k; }   // плавно трогается сама
+      }
+      if (L){ x %= L; if (x > 0) x -= L; }
+      tr.style.transform = `translateX(${x.toFixed(1)}px)`;
+      requestAnimationFrame(tick);
+    })(last);
   }
 }
 </script>
